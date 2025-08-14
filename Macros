@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macro Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .calculator {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            color: #007BFF;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            text-align: left;
+        }
+        .results h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        .results p {
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        .results p strong {
+            color: #007BFF;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h2>Macro Calculator</h2>
+        
+        <div class="input-group">
+            <label for="gender">Gender:</label>
+            <select id="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="age">Age (years):</label>
+            <input type="number" id="age" value="30" min="1">
+        </div>
+
+        <div class="input-group">
+            <label for="weight">Weight (kg):</label>
+            <input type="number" id="weight" value="70" min="1">
+        </div>
+
+        <div class="input-group">
+            <label for="height">Height (cm):</label>
+            <input type="number" id="height" value="175" min="1">
+        </div>
+
+        <div class="input-group">
+            <label for="activity">Activity Level:</label>
+            <select id="activity">
+                <option value="1.2">Sedentary (little or no exercise)</option>
+                <option value="1.375">Lightly Active (1-3 days/week)</option>
+                <option value="1.55">Moderately Active (3-5 days/week)</option>
+                <option value="1.725">Very Active (6-7 days/week)</option>
+                <option value="1.9">Extra Active (very hard exercise & physical job)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="goal">Goal:</label>
+            <select id="goal">
+                <option value="maintain">Maintain Weight</option>
+                <option value="mild-cut">Mild Weight Loss (250 kcal deficit)</option>
+                <option value="cut">Weight Loss (500 kcal deficit)</option>
+                <option value="gain">Weight Gain (500 kcal surplus)</option>
+            </select>
+        </div>
+
+        <button onclick="calculateMacros()">Calculate Macros</button>
+
+        <div class="results" id="results">
+            <h3>Your Daily Macros</h3>
+            <p><strong>Calories:</strong> <span id="calories">0</span> kcal</p>
+            <p><strong>Protein:</strong> <span id="protein">0</span> g</p>
+            <p><strong>Carbohydrates:</strong> <span id="carbs">0</span> g</p>
+            <p><strong>Fats:</strong> <span id="fats">0</span> g</p>
+        </div>
+
+    </div>
+
+    <script>
+        function calculateMacros() {
+            const gender = document.getElementById('gender').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+
+            if (isNaN(age) || isNaN(weight) || isNaN(height) || age <= 0 || weight <= 0 || height <= 0) {
+                alert("Please enter valid positive numbers for age, weight, and height.");
+                return;
+            }
+
+            // Mifflin-St Jeor Equation for Basal Metabolic Rate (BMR)
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else { // female
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // TDEE (Total Daily Energy Expenditure)
+            let tdee = bmr * activity;
+
+            // Adjust TDEE for goal
+            let calories;
+            switch (goal) {
+                case 'maintain':
+                    calories = tdee;
+                    break;
+                case 'mild-cut':
+                    calories = tdee - 250;
+                    break;
+                case 'cut':
+                    calories = tdee - 500;
+                    break;
+                case 'gain':
+                    calories = tdee + 500;
+                    break;
+                default:
+                    calories = tdee;
+            }
+            calories = Math.round(calories);
+
+            // Example Macro Split (30% Protein, 40% Carbs, 30% Fat)
+            const proteinGrams = Math.round((calories * 0.30) / 4); 
+            const carbsGrams = Math.round((calories * 0.40) / 4);  
+            const fatsGrams = Math.round((calories * 0.30) / 9);     
+
+            document.getElementById('calories').textContent = calories;
+            document.getElementById('protein').textContent = proteinGrams;
+            document.getElementById('carbs').textContent = carbsGrams;
+            document.getElementById('fats').textContent = fatsGrams;
+        }
+    </script>
+</body>
+</html>
